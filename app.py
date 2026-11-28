@@ -358,16 +358,21 @@ def api_updates():
 def main():
     web_port = int(os.environ.get("WEB_PORT") or config.get("web_port") or 5000)
     api_port = int(os.environ.get("API_PORT") or config.get("api_port") or 1234)
+    # Bind 0.0.0.0 by default: in Docker, 127.0.0.1 only listens on the
+    # container's loopback, so the published ports never answer even though
+    # `docker ps` shows them mapped. API keys still gate /v1/* and /api/*.
+    # Set HOST=127.0.0.1 for a localhost-only bare-metal run.
+    host = os.environ.get("HOST", "0.0.0.0")
     # First-run key: print it so the user can paste it into the UI.
     keys = config.get("api_keys") or []
-    print(f"[llama-studio] v{__version__} web=http://127.0.0.1:{web_port} api=http://127.0.0.1:{api_port}/v1", flush=True)
+    print(f"[llama-studio] v{__version__} web=http://{host}:{web_port} api=http://{host}:{api_port}/v1", flush=True)
     if keys:
         print(f"[llama-studio] API key (first 8 chars): {keys[0][:8]}… — full key in Settings > Rotate if lost", flush=True)
     print(f"[llama-studio] data={paths.data_dir} models={paths.models_dir}", flush=True)
     # Serve the same Flask app on both ports via two threads.
     from werkzeug.serving import make_server
-    web_srv = make_server("127.0.0.1", web_port, app, threaded=True)
-    api_srv = make_server("127.0.0.1", api_port, app, threaded=True)
+    web_srv = make_server(host, web_port, app, threaded=True)
+    api_srv = make_server(host, api_port, app, threaded=True)
     t = threading.Thread(target=api_srv.serve_forever, daemon=True)
     t.start()
     print(f"[llama-studio] OpenAI API on :{api_port} (same app as web UI)", flush=True)

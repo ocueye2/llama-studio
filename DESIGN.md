@@ -172,7 +172,7 @@ Implementation: Flask proxies chat/completions to the running llama-server's own
 
 ## 10. Docker + GitHub Action (as requested)
 
-- `Dockerfile`: python:3.12-slim base, installs Flask + requests + huggingface_hub, downloads llama-server at build time for the target arch (CPU default; CUDA variant via build arg), `VOLUME ["/app/data"]`, `EXPOSE 5000 1234`.
+- `Dockerfile`: python:3.12-slim base, installs Flask + requests + huggingface_hub, downloads llama-server at build time for the target arch (CPU default; CUDA variant via build arg), `VOLUME ["/app/data"]`, `EXPOSE 5000 1234`. **Trap fixed 2026-11-28:** `COPY app.py llama_studio/ templates/ static/ ./` flattens directories, so `llama_studio/*.py` landed loose in `/app` and the app died with `No module named 'llama_studio'` (exit 1, Restarting loop, no ports). Use one COPY per directory. Also bind `0.0.0.0` in Docker — `127.0.0.1` only listens on the container loopback, so published ports never answer.
 - `docker-compose.yml`: the volume mapping in §3, `restart: unless-stopped`, `device_requests` for GPU optional (commented, enable for CUDA).
 - `.github/workflows/docker.yml`: on push to `main` + tags, build + push to `ghcr.io/ocueye2/llama-studio` (CPU + CUDA tags), with build cache.
 - `.github/workflows/ci.yml`: on PR/push, run `python -m py_compile`, unit tests (settings store, HF file parsing, model-manager mock, OpenAI proxy mock), no GPU needed in CI.

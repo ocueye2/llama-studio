@@ -11,6 +11,7 @@ services:
       # - /mnt/big/models:/app/data/models
     environment:
       - DATA_DIR=/app/data
+      - HOST=0.0.0.0
     restart: unless-stopped
     # CUDA (uncomment for the CUDA image / GPU passthrough):
     # deploy:
