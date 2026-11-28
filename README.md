@@ -6,6 +6,27 @@ Web UI + OpenAI-compatible API (`http://localhost:1234/v1`), per-model settings,
 Hugging Face GGUF downloads, live token/context stats, and CPU / CUDA / Vulkan
 backends you install, switch, and remove from the UI.
 
+## Pull from GitHub
+
+Clone the repo (or update an existing checkout):
+
+```bash
+git clone https://github.com/ocueye2/llama-studio.git
+cd llama-studio
+# later, to update:
+git pull
+```
+
+Or pull just the prebuilt Docker image (no clone needed for the image itself,
+but you still need `docker-compose.yml` from the repo — grab it with the clone
+above, or download it raw):
+
+```bash
+docker pull ghcr.io/ocueye2/llama-studio:latest
+docker compose pull   # re-pulls the image named in docker-compose.yml
+docker compose up -d  # restarts on the new image; data/ is a volume, so models + settings survive
+```
+
 ## Quickstart
 
 ```bash
@@ -14,7 +35,7 @@ docker compose up -d
 # OpenAI API: http://localhost:1234/v1
 ```
 
-Bare metal:
+Bare metal (after cloning above):
 ```bash
 pip install -r requirements.txt
 python app.py
