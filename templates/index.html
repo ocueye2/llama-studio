@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LlamaStudio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head><body>
+<header><h1>🦙 LlamaStudio</h1><span id="ver">v{{ version }}</span>
+<span id="keybar">API key: <input id="apikey" type="password" placeholder="paste API key" size="32">
+<button onclick="saveKey()">Save</button></span></header>
+<nav>
+<button data-tab="chat" class="on">Chat</button>
+<button data-tab="models">Models</button>
+<button data-tab="live">Live</button>
+<button data-tab="settings">Settings</button>
+</nav>
+<main>
+<section id="tab-chat" class="tab on">
+  <div class="row"><select id="chatmodel"></select>
+  <button onclick="loadSelected()">Load</button>
+  <label><input type="checkbox" id="thinking"> thinking</label>
+  <label>effort <select id="effort"><option>low</option><option selected>medium</option><option>high</option></select></label></div>
+  <div id="messages"></div>
+  <div class="row"><input id="imgfile" type="file" accept="image/*" multiple>
+  <span id="imghint">images go to vision models only</span></div>
+  <div class="row"><textarea id="prompt" rows="3" placeholder="Ask anything… (paste an image too)"></textarea>
+  <button onclick="sendChat()">Send</button></div>
+</section>
+<section id="tab-models" class="tab">
+  <h2>Local models</h2><div id="modellist"></div>
+  <h2>Download from Hugging Face</h2>
+  <div class="row"><input id="hfq" placeholder="e.g. google/gemma-3-4b-it-GGUF" size="40">
+  <button onclick="hfSearch()">Search</button></div>
+  <div id="hfresults"></div>
+  <h2>Quantize</h2>
+  <div class="row"><select id="qmodel"></select>
+  <select id="qquant"><option>Q4_K_M</option><option>Q5_K_M</option><option>Q8_0</option><option>Q4_0</option><option>F16</option></select>
+  <button onclick="quantize()">Quantize</button><span id="qstatus"></span></div>
+</section>
+<section id="tab-live" class="tab">
+  <h2>Live status — updates every 2s</h2>
+  <div id="live"></div>
+  <div id="queue"></div>
+</section>
+<section id="tab-settings" class="tab">
+  <h2>Backend — CPU / CUDA / Vulkan</h2><div id="backends"></div>
+  <h2>Global settings</h2>
+  <div class="row">Max loaded models <input id="cfg-max_loaded_models" type="number" min="1" max="8" value="3">
+  Max concurrent requests <input id="cfg-max_concurrent_requests" type="number" min="1" max="16" value="4">
+  Idle unload (min, 0=never) <input id="cfg-idle_unload_minutes" type="number" min="0" value="30"></div>
+  <div class="row">HF token <input id="cfg-hf_token" type="password" size="30">
+  <button onclick="saveConfig()">Save settings</button>
+  <button onclick="rotateKey()">Rotate API key</button> <span id="newkey"></span></div>
+  <div id="paths"></div>
+  <h2>Per-model settings</h2>
+  <div class="row"><select id="setmodel"></select></div>
+  <div id="modelsettings"></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body></html>

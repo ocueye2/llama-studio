@@ -1,0 +1,25 @@
+services:
+  llama-studio:
+    build: .
+    ports:
+      - "5000:5000"
+      - "1234:1234"
+    volumes:
+      # Lazy default: one folder holds models + settings + everything.
+      - ./data:/app/data
+      # Split example (uncomment to put models on a big disk):
+      # - /mnt/big/models:/app/data/models
+    environment:
+      - DATA_DIR=/app/data
+    restart: unless-stopped
+    # CUDA (uncomment for the CUDA image / GPU passthrough):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    # Vulkan (uncomment if using Vulkan):
+    # devices:
+    #   - /dev/dri:/dev/dri
